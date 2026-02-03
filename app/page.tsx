@@ -1,65 +1,179 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import confetti from "canvas-confetti";
+import { motion } from "framer-motion";
 
 export default function Home() {
+  const [noCount, setNoCount] = useState(0);
+  const [yesPressed, setYesPressed] = useState(false);
+  const [position, setPosition] = useState({ top: "50%", left: "50%" });
+  
+  // HÄR: Håller koll på vilken av era bilder som ska visas (börjar på 0)
+  const [currentImageIndex, setCurrentImageIndex] = useState(0);
+
+  // Lista på era bilder (Se till att dessa finns i public-mappen)
+  const coupleImages = [
+    "/oss.jpg",
+    "/oss2.jpg",
+    "/oss3.jpg",
+    "/oss4.jpg",
+    "/oss5.jpg",
+    "/oss6.jpg"
+  ];
+
+  const fireConfetti = () => {
+    confetti({
+      particleCount: 150,
+      spread: 70,
+      origin: { y: 0.6 },
+      zIndex: 9999,
+    });
+  };
+
+  const handleYesClick = () => {
+    setYesPressed(true);
+    fireConfetti();
+  };
+
+  const handleImageClick = () => {
+    fireConfetti();
+    // Byt till nästa bild i listan. %-tecknet gör att den börjar om från 0 när den nått slutet.
+    setCurrentImageIndex((prevIndex) => (prevIndex + 1) % coupleImages.length);
+  };
+
+  const moveButton = () => {
+    const x = Math.random() * (window.innerWidth - 100);
+    const y = Math.random() * (window.innerHeight - 100);
+
+    setPosition({
+      top: `${y}px`,
+      left: `${x}px`,
+    });
+
+    setNoCount(noCount + 1);
+  };
+
+  const getNoButtonText = () => {
+    const phrases = [
+      "Nej",
+      "Är du säker?",
+      "Men hallå?",
+      "Du får inte!",
+      "Du krossar mitt hjärta 💔",
+      "Du gör mig ledsen....",
+      "Sluta jaga mig!",
+      "Du är skyldig mig en massage nu...",
+      "Tryck på JA istället!",
+    ];
+    return phrases[Math.min(noCount, phrases.length - 1)];
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <div className="flex flex-col items-center justify-center h-screen -mt-16 selection:bg-rose-600 selection:text-white bg-rose-50 overflow-hidden relative">
+      
+      {/* Bakgrundshjärtan */}
+      <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden opacity-30">
+        {[...Array(20)].map((_, i) => (
+          <motion.div
+            key={i}
+            initial={{ y: "100vh", x: Math.random() * 100 + "vw", opacity: 0 }}
+            animate={{ y: "-10vh", opacity: [0, 1, 0] }}
+            transition={{
+              duration: Math.random() * 5 + 5,
+              repeat: Infinity,
+              delay: Math.random() * 5,
+              ease: "linear",
+            }}
+            className="absolute text-4xl"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            ❤️
+          </motion.div>
+        ))}
+      </div>
+
+      <div className="z-10 text-center w-full max-w-2xl px-4">
+        {yesPressed ? (
+          /* JA-SIDAN */
+          <motion.div
+            initial={{ scale: 0 }}
+            animate={{ scale: 1 }}
+            transition={{ type: "spring", stiffness: 260, damping: 20 }}
+          >
+            <div className="relative group cursor-pointer" onClick={handleImageClick}>
+              <motion.img
+                key={currentImageIndex} // Detta gör att animationen körs varje gång bilden byts
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.2 }}
+                src={coupleImages[currentImageIndex]} // Hämtar bilden från listan
+                alt="Happy couple"
+                className="h-auto w-auto max-w-full max-h-[400px] mx-auto mb-4 rounded-xl shadow-2xl object-contain hover:scale-105 transition-transform duration-200 border-4 border-white"
+              />
+              <p className="text-sm text-rose-400 mb-8 animate-pulse font-medium">(Klicka på bilden för fler! 🎉)</p>
+            </div>
+
+            <h1 className="text-4xl md:text-6xl font-black text-rose-600 mb-4 drop-shadow-sm">
+              Yippie!! ❤️
+            </h1>
+            <p className="text-xl text-rose-800 font-medium">Jag visste att du skulle säga ja! 🥰 Jag älskar dig!❤️</p>
+          </motion.div>
+        ) : (
+          /* FRÅGE-SIDAN */
+          <>
+            <img
+              src="/bjorn.gif"
+              alt="Bear"
+              className="h-[200px] mx-auto mb-8 rounded-xl shadow-xl border-4 border-white"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            
+            <h1 className="text-3xl md:text-5xl font-black text-rose-600 text-center mb-12 drop-shadow-sm">
+              Vill du bli min Valentine?
+            </h1>
+            
+            <div className="flex items-center justify-center gap-6 w-full h-20 relative">
+              
+              {/* NY SNYGG JA-KNAPP */}
+              <button
+                className="
+                  bg-gradient-to-r from-green-400 to-green-600 
+                  text-white font-black py-4 px-10 
+                  rounded-full shadow-lg 
+                  transform transition hover:scale-110 hover:shadow-2xl 
+                  text-xl tracking-widest uppercase border-b-4 border-green-700 active:border-b-0 active:translate-y-1
+                "
+                onClick={handleYesClick}
+              >
+                JA!
+              </button>
+
+              {/* NY SNYGG NEJ-KNAPP */}
+              <button
+                className="
+                  bg-gradient-to-r from-red-400 to-red-600 
+                  text-white font-black py-4 px-10 
+                  rounded-full shadow-lg 
+                  text-xl tracking-widest uppercase border-b-4 border-red-800
+                "
+                style={
+                  noCount === 0
+                    ? {}
+                    : {
+                        position: "fixed",
+                        top: position.top,
+                        left: position.left,
+                        transition: "top 0.2s, left 0.2s"
+                      }
+                }
+                onMouseEnter={moveButton}
+                onClick={moveButton}
+              >
+                {getNoButtonText()}
+              </button>
+            </div>
+          </>
+        )}
+      </div>
     </div>
   );
 }
