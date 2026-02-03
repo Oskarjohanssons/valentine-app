@@ -9,10 +9,8 @@ export default function Home() {
   const [yesPressed, setYesPressed] = useState(false);
   const [position, setPosition] = useState({ top: "50%", left: "50%" });
   
-  // HÄR: Håller koll på vilken av era bilder som ska visas (börjar på 0)
   const [currentImageIndex, setCurrentImageIndex] = useState(0);
 
-  // Lista på era bilder (Se till att dessa finns i public-mappen)
   const coupleImages = [
     "/oss.jpg",
     "/oss2.jpg",
@@ -38,7 +36,6 @@ export default function Home() {
 
   const handleImageClick = () => {
     fireConfetti();
-    // Byt till nästa bild i listan. %-tecknet gör att den börjar om från 0 när den nått slutet.
     setCurrentImageIndex((prevIndex) => (prevIndex + 1) % coupleImages.length);
   };
 
@@ -72,7 +69,7 @@ export default function Home() {
   return (
     <div className="flex flex-col items-center justify-center h-screen -mt-16 selection:bg-rose-600 selection:text-white bg-rose-50 overflow-hidden relative">
       
-      {/* Bakgrundshjärtan */}
+      {/* Bakgrund */}
       <div className="absolute inset-0 pointer-events-none z-0 overflow-hidden opacity-30">
         {[...Array(20)].map((_, i) => (
           <motion.div
@@ -102,11 +99,11 @@ export default function Home() {
           >
             <div className="relative group cursor-pointer" onClick={handleImageClick}>
               <motion.img
-                key={currentImageIndex} // Detta gör att animationen körs varje gång bilden byts
+                key={currentImageIndex}
                 initial={{ opacity: 0, scale: 0.8 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{ duration: 0.2 }}
-                src={coupleImages[currentImageIndex]} // Hämtar bilden från listan
+                src={coupleImages[currentImageIndex]}
                 alt="Happy couple"
                 className="h-auto w-auto max-w-full max-h-[400px] mx-auto mb-4 rounded-xl shadow-2xl object-contain hover:scale-105 transition-transform duration-200 border-4 border-white"
               />
@@ -133,7 +130,6 @@ export default function Home() {
             
             <div className="flex items-center justify-center gap-6 w-full h-20 relative">
               
-              {/* NY SNYGG JA-KNAPP */}
               <button
                 className="
                   bg-gradient-to-r from-green-400 to-green-600 
@@ -147,7 +143,6 @@ export default function Home() {
                 JA!
               </button>
 
-              {/* NY SNYGG NEJ-KNAPP */}
               <button
                 className="
                   bg-gradient-to-r from-red-400 to-red-600 
